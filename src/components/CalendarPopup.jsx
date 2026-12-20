@@ -610,15 +610,17 @@ const CalendarPopup = ({ language, scrolled }) => {
 
     const btnRef = useRef(null);
     const dropdownRef = useRef(null);
+    const hasFetchedRef = useRef(false);
 
-    // Fetch calendar data from Supabase
+    // Lazy-fetch calendar data from Supabase when popup is first opened
     useEffect(() => {
+        if (!isOpen || hasFetchedRef.current) return;
+        hasFetchedRef.current = true;
+
         const fetchCalendarData = async () => {
             try {
                 setIsLoading(true);
                 setError(null);
-
-                console.log("🔄 Fetching calendar data from Supabase...");
 
                 // Query from me_dataspace schema (same as admin Calendar.jsx)
                 const { data, error: fetchError } = await supabase
@@ -628,26 +630,15 @@ const CalendarPopup = ({ language, scrolled }) => {
                     .order("cal_year", { ascending: false })
                     .order("cal_month", { ascending: false });
 
-                console.log("✅ Supabase Response:", { data, fetchError });
-
                 if (fetchError) {
-                    console.error("❌ Supabase Error Details:", {
-                        message: fetchError.message,
-                        code: fetchError.code,
-                        details: fetchError.details,
-                        hint: fetchError.hint,
-                    });
                     throw new Error(`Supabase Error: ${fetchError.message}`);
                 }
 
                 if (!data || data.length === 0) {
-                    console.warn("⚠️ No calendar data found in Supabase");
                     setError("No calendar events available");
                     setIsLoading(false);
                     return;
                 }
-
-                console.log("📊 Raw Data Sample:", data[0]);
 
                 // Transform data to match expected format
                 const transformedData = data.map(item => ({
@@ -658,13 +649,10 @@ const CalendarPopup = ({ language, scrolled }) => {
                     published_at: item.published_at,
                 }));
 
-                console.log("🔄 Transformed Data Sample:", transformedData[0]);
-
                 setCalendarData(transformedData);
 
                 // Extract unique years and sort descending
                 const years = [...new Set(transformedData.map((i) => i.year))].sort((a, b) => Number(b) - Number(a));
-                console.log("📅 Available Years:", years);
                 setAvailableYears(years);
 
                 // Set default selection to the most recent entry
@@ -672,23 +660,18 @@ const CalendarPopup = ({ language, scrolled }) => {
                     setSelectedYear(transformedData[0].year);
                     setSelectedMonth(transformedData[0].month);
                     setPosterUrl(transformedData[0].poster);
-                    console.log("✨ Default Selection:", {
-                        year: transformedData[0].year,
-                        month: transformedData[0].month,
-                        posterUrl: transformedData[0].poster,
-                    });
                 }
 
                 setIsLoading(false);
             } catch (err) {
-                console.error("💥 Fetch Error:", err);
+                hasFetchedRef.current = false;
                 setError(translations.calendar.error[language] || "Failed to load calendar data");
                 setIsLoading(false);
             }
         };
 
         fetchCalendarData();
-    }, [language]);
+    }, [isOpen, language]);
 
     // Reactively update poster on dropdown change
     useEffect(() => {
@@ -743,21 +726,17 @@ const CalendarPopup = ({ language, scrolled }) => {
                 ref={btnRef}
                 onClick={() => setIsOpen((v) => !v)}
                 aria-label="Event Calendar"
-                className={`relative p-2.5 rounded-xl transition-all duration-500 group shadow-lg flex items-center justify-center ${scrolled
-                    ? "bg-[#ff7612] text-white hover:bg-[#461711] shadow-[#ff7612]/20"
-                    : "bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-[#ff7612] border border-white/20"
-                    } ${isOpen ? "ring-4 ring-[#ff7612]/30 scale-95" : "hover:-translate-y-1 hover:scale-110"}`}
+                title={translations.calendar.title[language]}
+                className={`relative h-9 w-9 rounded-lg transition-colors flex items-center justify-center ${
+                    scrolled
+                        ? "text-[#461711]/80 hover:text-[#ff7612] hover:bg-[#ff7612]/8"
+                        : "text-white/90 hover:text-[#ffdb5b] hover:bg-white/10"
+                } ${isOpen ? "bg-[#ff7612]/15 text-[#ff7612]" : ""}`}
             >
-                <svg className="w-5 h-5 md:w-6 md:h-6 transition-transform duration-500 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5}
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-
-                {/* Visual Cue: Pulsing Badge */}
-                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ffdb5b] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#ffdb5b] border-2 border-white shadow-sm"></span>
-                </span>
             </button>
 
             {/* ── Dropdown Picker — portalled to body so it escapes navbar stacking context ── */}

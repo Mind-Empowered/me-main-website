@@ -5,20 +5,21 @@ const DonateModal = ({ isOpen, onClose, language }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+        <div className="me-modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+                className="absolute inset-0 bg-[#2f0f0b]/70 backdrop-blur-sm"
                 onClick={onClose}
                 aria-hidden="true"
             ></div>
 
             {/* Modal Content */}
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-in-up">
+            <div className="me-modal-panel relative bg-white rounded-[20px] shadow-2xl border border-[#eadfce] w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="h-[3px] w-full bg-gradient-to-r from-[#ff7612] via-[#ffdb5b] to-[#ff7612] flex-shrink-0" />
 
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100 bg-[#fdfbf5]">
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#461711]" style={{ fontFamily: language === 'ml' ? 'Manjari, sans-serif' : 'inherit' }}>
+                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-[#eadfce] bg-[#fdfbf5]">
+                    <h3 className={`${language === 'ml' ? 'font-ml' : 'font-display'} text-xl sm:text-2xl font-bold text-[#461711]`}>
                         {translations.nav.donate[language]}
                     </h3>
                     <button

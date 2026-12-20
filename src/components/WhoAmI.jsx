@@ -18,7 +18,7 @@ const WhoAmI = ({ language }) => {
               
               <div className="relative bg-white p-3 rounded-[2rem] shadow-2xl transform transition-all duration-500 group-hover:scale-[1.02] group-hover:rotate-1">
                 <img 
-                  src="/who-am-i.png" 
+                  src="/who-am-i.webp" 
                   alt="Who Am I" 
                   className="w-full h-auto rounded-[1.5rem] object-cover"
                   loading="lazy"

@@ -15,8 +15,12 @@ const NewsletterPopup = ({ scrolled }) => {
 
 	const btnRef = useRef(null);
 	const dropdownRef = useRef(null);
+	const hasFetchedRef = useRef(false);
 
 	useEffect(() => {
+		if (!isOpen || hasFetchedRef.current) return;
+		hasFetchedRef.current = true;
+
 		const fetchNewsletters = async () => {
 			try {
 				setIsLoading(true);
@@ -31,6 +35,7 @@ const NewsletterPopup = ({ scrolled }) => {
 				if (fetchError) throw fetchError;
 				setNewsletters(data || []);
 			} catch (err) {
+				hasFetchedRef.current = false;
 				setError("Unable to load newsletters right now.");
 				setNewsletters([]);
 			} finally {
@@ -39,7 +44,7 @@ const NewsletterPopup = ({ scrolled }) => {
 		};
 
 		fetchNewsletters();
-	}, []);
+	}, [isOpen]);
 
 	useEffect(() => {
 		if (!newsletters.length) return;
@@ -110,8 +115,8 @@ const NewsletterPopup = ({ scrolled }) => {
 	};
 
 	const iconClass = scrolled
-		? "bg-[#ff7612] text-white hover:bg-[#461711] shadow-[#ff7612]/20"
-		: "bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-[#ff7612] border border-white/20";
+		? "text-[#461711]/80 hover:text-[#ff7612] hover:bg-[#ff7612]/8"
+		: "text-white/90 hover:text-[#ffdb5b] hover:bg-white/10";
 
 	return (
 		<>
@@ -119,13 +124,10 @@ const NewsletterPopup = ({ scrolled }) => {
 				ref={btnRef}
 				onClick={() => setIsOpen((value) => !value)}
 				aria-label="Newsletter updates"
-				className={`relative p-2.5 rounded-xl transition-all duration-500 group shadow-lg flex items-center justify-center ${iconClass} ${isOpen ? "ring-4 ring-[#ff7612]/30 scale-95" : "hover:-translate-y-1 hover:scale-110"}`}
+				title="Newsletters"
+				className={`relative h-9 w-9 rounded-lg transition-colors flex items-center justify-center ${iconClass} ${isOpen ? "bg-[#ff7612]/15 text-[#ff7612]" : ""}`}
 			>
-				<FaEnvelopeOpenText className="w-5 h-5 md:w-6 md:h-6 transition-transform duration-500 group-hover:rotate-12" />
-				<span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-					<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ffdb5b] opacity-75"></span>
-					<span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#ffdb5b] border-2 border-white shadow-sm"></span>
-				</span>
+				<FaEnvelopeOpenText className="w-[17px] h-[17px]" />
 			</button>
 
 			{isOpen && createPortal(
