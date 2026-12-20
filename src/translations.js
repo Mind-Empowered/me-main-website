@@ -115,56 +115,56 @@ export const translations = {
     teamMembers: [
         {
             key: 'maya',
-            image: "/team/founder1.png",
+            image: "/team/founder1.webp",
             name: { en: "Maya Menon", ml: "മായ മേനോൻ" },
             role: { en: "Founder", ml: "സ്ഥാപക" },
             bio: { en: "A superb communicator, Maya Devi Menon adorns many hats. A post graduate in IT from Monash University, Australia, she has experience as an IT professional both in India and abroad. Having captivating teaching and presentation skills, she finds time to take classes for school and college students on a variety of subjects like spoken english, cloud computing, wireless networks. At Mind Empowered, Maya is the mastermind behind visualisation, strategy, and fundraising.", ml: "ഒരു മികച്ച ആശയവിനിമയ വിദഗ്ദ്ധയായ മായാദേവി മേനോൻ പല റോളുകളും കൈകാര്യം ചെയ്യുന്നു. ഓസ്‌ട്രേലിയയിലെ മോനാഷ് യൂണിവേഴ്‌സിറ്റിയിൽ നിന്ന് ഐടിയിൽ ബിരുദാനന്തര ബിരുദധാരിയായ അവർക്ക് ഇന്ത്യയിലും വിദേശത്തും ഐടി പ്രൊഫഷണലായി അനുഭവപരിചയമുണ്ട്. ആകർഷകമായ അധ്യാപന, അവതരണ കഴിവുകളുള്ള അവർ, സ്‌കൂൾ, കോളേജ് വിദ്യാർത്ഥികൾക്കായി സ്‌പോക്കൺ ഇംഗ്ലീഷ്, ക്ലൗഡ് കമ്പ്യൂട്ടിംഗ്, വയർലെസ് നെറ്റ്‌വർക്കുകൾ തുടങ്ങിയ വിവിധ വിഷയങ്ങളിൽ ക്ലാസെടുക്കാൻ സമയം കണ്ടെത്തുന്നു. മൈൻഡ് എംപവേർഡിൽ, വിഷ്വലൈസേഷൻ, സ്ട്രാറ്റജി, ഫണ്ട് ശേഖരണം എന്നിവയുടെയെല്ലാം സൂത്രധാരൻ മായയാണ്." }
         },
         {
             key: 'sreela',
-            image: "/team/founder2.png",
+            image: "/team/founder2.webp",
             name: { en: "Sreela Menon", ml: "ശ്രീലാ മേനോൻ" },
             role: { en: "Co-Founder", ml: "സഹ-സ്ഥാപക" },
             bio: { en: "An excellent human resource manager. Post her MBA from Birla Institute of Management Technology in Delhi, she has worked for 12 years in Recruitments as well as Learning and Development centers of corporates like E-lixir Web Solutions and Oracle Financial Software Services. At Mind Empowered, Sreela is responsible for the Finance and operations simultaneously offering freelance training in areas such as Behaviour Training, Softskill Development, Interview Etiquette and Corporate recruitment.", ml: "ഒരു മികച്ച ഹ്യൂമൻ റിസോഴ്‌സ് മാനേജർ. ഡൽഹിയിലെ ബിർള ഇൻസ്റ്റിറ്റ്യൂട്ട് ഓഫ് മാനേജ്‌മെന്റ് ടെക്‌നോളജിയിൽ നിന്ന് എംബിഎ കഴിഞ്ഞ ശേഷം, ഇ-ലിക്‌സിർ വെബ് സൊല്യൂഷൻസ്, ഒറാക്കിൾ ഫിനാൻഷ്യൽ സോഫ്റ്റ്‌വെയർ സർവീസസ് തുടങ്ങിയ കോർപ്പറേറ്റുകളുടെ റിക്രൂട്ട്‌മെന്റ്, ലേണിംഗ് ആൻഡ് ഡെവലപ്‌മെന്റ് സെന്ററുകളിൽ 12 വർഷം പ്രവർത്തിച്ചു. മൈൻഡ് എംപവേർഡിൽ, ശ്രീലാ ഫിനാൻസിന്റെയും പ്രവർത്തനങ്ങളുടെയും ഉത്തരവാദിത്തം വഹിക്കുന്നു, ഒപ്പം ബിഹേവിയർ ട്രെയിനിംഗ്, സോഫ്റ്റ്‌സ്‌കിൽ ഡെവലപ്‌മെന്റ്, ഇന്റർവ്യൂ എറ്റിക്വെറ്റ്, കോർപ്പറേറ്റ് റിക്രൂട്ട്‌മെന്റ് തുടങ്ങിയ മേഖലകളിൽ ഫ്രീലാൻസ് പരിശീലനവും നൽകുന്നു." }
         },
         {
             key: 'jayashree',
-            image: "/team/jaya.jpg",
+            image: "/team/jaya.webp",
             name: { en: "Jayashree Menon", ml: "ജയശ്രീ മേനോൻ" },
             role: { en: "Sr. Researcher", ml: "സീനിയർ റിസർച്ചർ" },
             bio: { en: "An MSc, B.Ed, from MG University, Kerala,Jayshree Menon is a highly skilled and versatile professional. As an excellent researcher, Jayshree conducts in-depth research on a variety of topics for webinars and events. Additionally, she is instrumental in identifying and engaging experts for our Mental Health events, ensuring that we provide the highest quality of information and support to our audience.", ml: "കേരളത്തിലെ എംജി യൂണിവേഴ്‌സിറ്റിയിൽ നിന്ന് എംഎസ്‌സി, ബി.എഡ് നേടിയ ജയശ്രീ മേനോൻ ഉയർന്ന വൈദഗ്ധ്യമുള്ള ഒരു പ്രൊഫഷണലാണ്. ഒരു മികച്ച ഗവേഷക എന്ന നിലയിൽ, വെബിനാറുകൾക്കും ഇവന്റുകൾക്കുമായി വിവിധ വിഷയങ്ങളിൽ ആഴത്തിലുള്ള ഗവേഷണം നടത്തുന്നു. കൂടാതെ, ഞങ്ങളുടെ മാനസികാരോഗ്യ പരിപാടികൾക്കായി വിദഗ്ദ്ധരെ കണ്ടെത്തുകയും അവരുമായി സഹകരിക്കുകയും ചെയ്യുന്നതിൽ അവർ പ്രധാന പങ്ക് വഹിക്കുന്നു." }
         },
         {
             key: 'anoopa',
-            image: "/team/anoopa.jpg",
+            image: "/team/anoopa.webp",
             name: { en: "Anoopa Krishnan", ml: "അനൂപ കൃഷ്ണൻ" },
             role: { en: "Creative Director", ml: "ക്രിയേറ്റീവ് ഡയറക്ടർ" },
             bio: { en: "An MA in English Literature, Anoopa Krishnan is a creative and enthusiastic digital marketing professional specialising in Search Engine Optimization and Social Media Marketing. At Mind Empowered, Anoopa has been the driving force behind the exponential growth of our digital portfolio, expanding it tenfold. Her expertise in SEO and social media strategies has significantly increased our online presence and engagement.", ml: "ഇംഗ്ലീഷ് സാഹിത്യത്തിൽ എംഎ നേടിയ അനൂപ കൃഷ്ണൻ, സെർച്ച് എഞ്ചിൻ ഒപ്റ്റിമൈസേഷനിലും സോഷ്യൽ മീഡിയ മാർക്കറ്റിംഗിലും വൈദഗ്ധ്യമുള്ള ഒരു ക്രിയേറ്റീവ് ഡിജിറ്റൽ മാർക്കറ്റിംഗ് പ്രൊഫഷണലാണ്. മൈൻഡ് എംപവേർഡിൽ, ഞങ്ങളുടെ ഡിജിറ്റൽ പോർട്ട്‌ഫോളിയോയുടെ വളർച്ചയ്ക്ക് പിന്നിലെ പ്രധാന ശക്തി അനൂപയാണ്. അവരുടെ വൈദഗ്ധ്യം ഞങ്ങളുടെ ഓൺലൈൻ സാന്നിധ്യം ഗണ്യമായി വർദ്ധിപ്പിച്ചു." }
         },
         {
             key: 'bharti',
-            image: "/team/barathi.jpg",
+            image: "/team/barathi.webp",
             name: { en: "Bharti Jaravta", ml: "ഭാരതി ജരവ്ത" },
             role: { en: "Art Therapist, Counselling Psychologist", ml: "ആർട്ട് തെറാപ്പിസ്റ്റ്, കൗൺസിലിംഗ് സൈക്കോളജിസ്റ്റ്" },
             bio: { en: "At Mind Empowered, Bharti Jaravta serves as a dedicated Art Therapist, using her expertise to help individuals express themselves through the medium of art. With a B.Ed and an M.Phil in Counselling Psychology, she brings a deep understanding of the therapeutic process to her work. Bharti guides our audience in using art as a powerful form of communication, helping them increase self-awareness.", ml: "മൈൻഡ് എംപവേർഡിൽ, ഭാരതി ജരവ്ത ഒരു സമർപ്പിത ആർട്ട് തെറാപ്പിസ്റ്റായി പ്രവർത്തിക്കുന്നു. കലയിലൂടെ സ്വയം പ്രകടിപ്പിക്കാൻ വ്യക്തികളെ സഹായിക്കുന്നതിൽ അവർ വൈദഗ്ദ്ധ്യം ഉപയോഗിക്കുന്നു. ബി.എഡും കൗൺസിലിംഗ് സൈക്കോളജിയിൽ എം.ഫിലും നേടിയ അവർ, ആശയവിനിമയത്തിനുള്ള ശക്തമായ ഒരു രൂപമായി കലയെ ഉപയോഗിക്കാൻ ഞങ്ങളുടെ പ്രേക്ഷകരെ നയിക്കുന്നു." }
         },
         {
             key: 'jessica',
-            image: "/team/Jessica.jpeg",
+            image: "/team/Jessica.webp",
             name: { en: "Jessica Susan John", ml: "ജെസീക്ക സൂസൻ ജോൺ" },
             role: { en: "Designer", ml: "ഡിസൈനർ" },
             bio: { en: "Jessica is a creative self-taught designer with a BCom degree. She has worked on various projects, including designing posters, newsletters, and websites for Mind Empowered. With her passion for design and a background in social volunteering, she brings fresh ideas and enthusiasm to every project she undertakes.", ml: "ബികോം ബിരുദധാരിയായ ജെസീക്ക, സ്വയം പഠിച്ച ഒരു ക്രിയേറ്റീവ് ഡിസൈനറാണ്. മൈൻഡ് എംപവേർഡിനായി പോസ്റ്ററുകൾ, വാർത്താക്കുറിപ്പുകൾ, വെബ്സൈറ്റുകൾ എന്നിവയുൾപ്പെടെ വിവിധ പ്രോജക്റ്റുകളിൽ അവർ പ്രവർത്തിച്ചിട്ടുണ്ട്. ഡിസൈനിനോടുള്ള അഭിനിവേശവും സാമൂഹിക സന്നദ്ധപ്രവർത്തന പശ്ചാത്തലവും ഉപയോഗിച്ച്, അവർ ഏറ്റെടുക്കുന്ന ഓരോ പ്രോജക്റ്റിലും പുതിയ ആശയങ്ങളും ആവേശവും കൊണ്ടുവരുന്നു." }
         },
         {
             key: 'sai',
-            image: "/team/sai.png",
+            image: "/team/sai.webp",
             name: { en: "Sai", ml: "സായി" },
             role: { en: "Tech lead", ml: "ടെക് ലീഡ്" },
             bio: { en: "I’m Sai.. I'm someone who is passionate about tech, driven by faith, and committed to making a difference.", ml: "ഞാൻ സായി.. സാങ്കേതികവിദ്യയോട് താല്പര്യമുള്ള, വിശ്വാസത്താൽ നയിക്കപ്പെടുന്ന, മാറ്റങ്ങൾ വരുത്താൻ പ്രതിജ്ഞാബദ്ധനായ ഒരാളാണ് ഞാൻ." }
         },
         {
             key: 'abiram',
-            image: "/team/abiram.png",
+            image: "/team/abiram.webp",
             name: { en: "Abiram", ml: "അഭിറാം" },
             role: { en: "Website developer", ml: "വെബ്സൈറ്റ് ഡെവലപ്പർ" },
             bio: { en: "I truly believe that technology can make a positive impact on people's lives. I find my greatest joy in using my technical skills to support others, uplift voices, and create tools that make life a little bit easier and brighter.", ml: "സാങ്കേതികവിദ്യയ്ക്ക് ആളുകളുടെ ജീവിതത്തിൽ അനുകൂലമായ മാറ്റമുണ്ടാക്കാൻ കഴിയുമെന്ന് ഞാൻ വിശ്വസിക്കുന്നു. മറ്റുള്ളവരെ സഹായിക്കാനും അവരുടെ ശബ്ദങ്ങൾ ഉയർത്താനും ജീവിതം കുറച്ചുകൂടി എളുപ്പവും ശോഭനവുമാക്കുന്ന ഉപകരണങ്ങൾ സൃഷ്ടിക്കാനും എന്റെ സാങ്കേതിക കഴിവുകൾ ഉപയോഗിക്കുന്നതിലാണ് ഞാൻ എന്റെ ഏറ്റവും വലിയ സന്തോഷം കണ്ടെത്തുന്നത്." }

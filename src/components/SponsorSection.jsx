@@ -25,7 +25,7 @@ const SponsorSection = ({ language, onSponsorClick }) => {
                             
                             <div className="relative bg-white p-3 rounded-[2.5rem] shadow-xl border border-orange-100 overflow-hidden transform transition-all duration-500 group-hover:translate-y-[-8px]">
                                 <img 
-                                    src="/sponsor.png" 
+                                    src="/sponsor.webp" 
                                     alt="Sponsor a Girl Poster" 
                                     className="w-full h-auto rounded-[2rem] shadow-inner"
                                     loading="lazy"
@@ -59,7 +59,7 @@ const SponsorSection = ({ language, onSponsorClick }) => {
                                 <div className="absolute inset-0 bg-orange-400 rounded-full blur-md opacity-20 group-hover:opacity-40 transition-opacity" />
                                 <div className="relative w-24 h-24 md:w-32 md:h-32 bg-white rounded-full border-4 border-orange-100 shadow-xl flex items-center justify-center p-2 overflow-hidden transition-transform duration-500 hover:rotate-6">
                                     <img 
-                                        src="/starlet/Logo.png" 
+                                        src="/starlet/Logo.webp" 
                                         className="w-full h-full object-contain" 
                                         alt="Starlet Logo" 
                                         loading="lazy"

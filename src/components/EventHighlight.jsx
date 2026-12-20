@@ -14,7 +14,7 @@ const EventHighlight = ({ language }) => {
             media: {
                 type: 'video',
                 src: '/events/Dhriti.mp4',
-                poster: '/events/dhrithi.png'
+                poster: '/events/dhriti-poster.webp'
             },
             theme: {
                 bg: 'bg-orange-50/50',
@@ -39,6 +39,7 @@ const EventHighlight = ({ language }) => {
             media: {
                 type: 'video',
                 src: '/starlet/Starlet.mp4',
+                poster: '/starlet/starlet-poster.webp',
             },
             theme: {
                 bg: 'bg-blue-50/50',
@@ -49,7 +50,7 @@ const EventHighlight = ({ language }) => {
                 shadow: 'shadow-blue-200/50',
                 tag: 'bg-blue-100 text-[#0a2e5c]'
             },
-            mascot: '/starlet/Logo.png',
+            mascot: '/starlet/Logo.webp',
             siteUrl: 'https://starlet.mind-empowered.org',
             stats: [
                 { label: 'Innovators', value: translations.starletHighlight.stats.participants[language] },
@@ -225,14 +226,14 @@ const EventHighlight = ({ language }) => {
                                 <div className="relative">
                                     <div className={`absolute -inset-1.5 bg-gradient-to-r ${current.theme.glow} rounded-[2.2rem] blur opacity-40`}></div>
 
-                                    <div className="relative bg-black rounded-[2rem] overflow-hidden aspect-video shadow-2xl border-4 border-white">
+                                    <div className="relative bg-[#fdfbf5] rounded-[2rem] overflow-hidden aspect-video shadow-2xl border-4 border-white">
                                         {current.media.type === 'video' ? (
                                             <video
+                                                key={current.id}
                                                 className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-700"
                                                 src={current.media.src}
                                                 poster={current.media.poster}
                                                 controls
-                                                autoPlay
                                                 loop
                                                 muted
                                                 playsInline

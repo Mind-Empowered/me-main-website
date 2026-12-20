@@ -3,7 +3,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useNavigate } from 'react-router-dom';
 
-const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterStep5 }) => {
+const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterStep5, isSubmitting = false }) => {
 
 	const [step, setStep] = useState(1);
 	const [photoPreview, setPhotoPreview] = useState(null);
@@ -217,7 +217,7 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 					
 
 					<div className="relative z-10 hidden w-1/2 p-6 pt-20 lg:block">
-						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg.gif')" }}></div>
+						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg-poster.webp')" }}></div>
 						<img src="/brand/logo.jpeg" alt="Logo" className="w-28 rounded-full" />
 					</div>
 
@@ -360,7 +360,7 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 					
 
 					<div className="relative z-10 hidden w-1/2 p-6 pt-20 lg:block">
-						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg.gif')" }}></div>
+						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg-poster.webp')" }}></div>
 						<img src="/brand/logo.jpeg" alt="Logo" className="w-28 rounded-full" />
 					</div>
 
@@ -493,7 +493,7 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 					
 
 					<div className="relative z-10 hidden w-1/2 p-6 pt-20 lg:block">
-						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg.gif')" }}></div>
+						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg-poster.webp')" }}></div>
 						<img src="/brand/logo.jpeg" alt="Logo" className="w-28 rounded-full" />
 					</div>
 
@@ -639,7 +639,7 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 					
 
 					<div className="relative z-10 hidden w-1/2 p-6 pt-20 lg:block">
-						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg.gif')" }}></div>
+						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg-poster.webp')" }}></div>
 						<img src="/brand/logo.jpeg" alt="Logo" className="w-28 rounded-full" />
 					</div>
 
@@ -727,11 +727,8 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 					</div>
 				)}
 				<div className="relative flex min-h-screen overflow-x-hidden overflow-y-auto lg:h-screen lg:overflow-hidden">
-					<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg.gif')" }}></div>
-					<div className="absolute inset-0 bg-black/80"></div>
-
 					<div className="relative z-10 hidden w-1/2 p-6 pt-20 lg:block">
-						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg.gif')" }}></div>
+						<div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/landing-bg-poster.webp')" }}></div>
 						<img src="/brand/logo.jpeg" alt="Logo" className="w-28 rounded-full" />
 					</div>
 
@@ -945,7 +942,9 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 
 						{/* Register Button */}
 						<button
+							disabled={isSubmitting}
 							onClick={() => {
+								if (isSubmitting) return;
 								const validationError = validateStep5();
 								if (validationError) {
 									setLocalError(validationError);
@@ -955,9 +954,9 @@ const RegistrationDesktop = ({ form, setForm, error, handleSubmit, onRegisterSte
 								setLocalError(null);
 								onRegisterStep5(photoFile);
 							}}
-							className="w-auto self-center lg:self-end mt-2 rounded-xl bg-[#7A3A00] px-10 py-3 hover:bg-[#8B3D00] text-white text-xs sm:text-sm font-semibold tracking-wide uppercase transition-all duration-300 shadow-lg hover:scale-105 outline-none flex-shrink-0"
+							className={`w-auto self-center lg:self-end mt-2 rounded-xl px-10 py-3 text-white text-xs sm:text-sm font-semibold tracking-wide uppercase transition-all duration-300 shadow-lg outline-none flex-shrink-0 ${isSubmitting ? 'bg-[#7A3A00]/60 cursor-not-allowed' : 'bg-[#7A3A00] hover:bg-[#8B3D00] hover:scale-105'}`}
 						>
-							Register
+							{isSubmitting ? 'Registering...' : 'Register'}
 						</button>
 					</div>
 				</div>

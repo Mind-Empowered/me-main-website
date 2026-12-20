@@ -1,3 +1,514 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────
+   Mind Empowered — Unified Design System Tokens
+   Strictly derived from the hero sunset GIF palette
+   ───────────────────────────────────────────────────────── */
+:root {
+  --me-espresso: #461711;
+  --me-bark: #2f0f0b;
+  --me-orange: #ff7612;
+  --me-orange-deep: #e45a00;
+  --me-sun: #ffdb5b;
+  --me-cream: #fdfbf5;
+  --me-sand: #f5efe2;
+  --me-border: #eadfce;
+  --me-border-hover: rgba(255, 118, 18, 0.42);
+  --me-body: #5a4038;
+  --me-muted: #6f544b;
+
+  --me-radius-card: 1.25rem; /* 20px — consistent across all cards */
+  --me-radius-btn: 0.75rem;  /* 12px — consistent across all buttons */
+  --me-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --me-shadow-rest:
+    0 1px 2px rgba(70, 23, 17, 0.04),
+    0 10px 28px -18px rgba(70, 23, 17, 0.16);
+  --me-shadow-hover:
+    0 4px 10px rgba(70, 23, 17, 0.05),
+    0 22px 44px -18px rgba(70, 23, 17, 0.22);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    background-color: var(--me-cream);
+    color: var(--me-espresso);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  body {
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+
+  ::selection {
+    background-color: rgba(255, 219, 91, 0.45);
+    color: var(--me-espresso);
+  }
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.font-ml {
+  font-family: 'Manjari', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ── Unified Card System ───────────────────────────────── */
+.me-card {
+  background-color: #ffffff;
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius-card);
+  box-shadow: var(--me-shadow-rest);
+  transition:
+    transform 420ms var(--me-ease),
+    box-shadow 420ms var(--me-ease),
+    border-color 320ms var(--me-ease);
+}
+
+.me-card-interactive {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius-card);
+  box-shadow: var(--me-shadow-rest);
+  transition:
+    transform 420ms var(--me-ease),
+    box-shadow 420ms var(--me-ease),
+    border-color 320ms var(--me-ease);
+  will-change: transform;
+}
+
+.me-card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: var(--me-border-hover);
+  box-shadow: var(--me-shadow-hover);
+}
+
+.me-card-interactive:active {
+  transform: translateY(-1px);
+}
+
+/* ── Unified Button System ─────────────────────────────── */
+.me-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--me-radius-btn);
+  background-color: var(--me-orange);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -10px rgba(255, 118, 18, 0.55);
+  transition:
+    background-color 220ms var(--me-ease),
+    transform 220ms var(--me-ease),
+    box-shadow 260ms var(--me-ease);
+}
+
+.me-btn-primary:hover {
+  background-color: var(--me-orange-deep);
+  transform: translateY(-1.5px);
+  box-shadow: 0 14px 28px -10px rgba(228, 90, 0, 0.55);
+}
+
+.me-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.me-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--me-radius-btn);
+  background-color: var(--me-espresso);
+  color: var(--me-cream);
+  font-weight: 600;
+  box-shadow: 0 8px 20px -12px rgba(70, 23, 17, 0.5);
+  transition:
+    background-color 220ms var(--me-ease),
+    transform 220ms var(--me-ease),
+    box-shadow 260ms var(--me-ease);
+}
+
+.me-btn-dark:hover {
+  background-color: var(--me-orange);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 24px -10px rgba(255, 118, 18, 0.45);
+}
+
+.me-btn-dark:active {
+  transform: scale(0.98);
+}
+
+.me-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--me-radius-btn);
+  border: 1px solid rgba(70, 23, 17, 0.18);
+  background-color: #ffffff;
+  color: var(--me-espresso);
+  font-weight: 600;
+  transition:
+    background-color 220ms var(--me-ease),
+    border-color 220ms var(--me-ease),
+    color 220ms var(--me-ease),
+    transform 220ms var(--me-ease);
+}
+
+.me-btn-outline:hover {
+  background-color: var(--me-espresso);
+  border-color: var(--me-espresso);
+  color: var(--me-cream);
+  transform: translateY(-1.5px);
+}
+
+.me-btn-outline:active {
+  transform: scale(0.98);
+}
+
+/* ── Consistent Scroll-Reveal Motion ───────────────────── */
+.me-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 720ms var(--me-ease),
+    transform 720ms var(--me-ease);
+}
+
+.me-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Hero Staggered Entrance ───────────────────────────── */
+@keyframes meHeroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.me-hero-enter {
+  opacity: 0;
+  animation: meHeroEnter 820ms var(--me-ease) forwards;
+}
+
+@keyframes meFloatCue {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+.me-float-cue {
+  animation: meFloatCue 2.6s ease-in-out infinite;
+}
+
+/* ── Unified Modal Motion ──────────────────────────────── */
+@keyframes meBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.me-modal-backdrop {
+  animation: meBackdropIn 220ms var(--me-ease) forwards;
+}
+
+.me-modal-panel {
+  animation: mePanelIn 320ms var(--me-ease) forwards;
+}
+
+/* ── Silky CSS Grid Accordion ──────────────────────────── */
+.me-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms var(--me-ease);
+}
+
+.me-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.me-accordion-inner {
+  overflow: hidden;
+}
+
+/* ── Respect Reduced Motion Preferences ────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .me-reveal,
+  .me-hero-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .me-float-cue {
+    animation: none !important;
+  }
+}
+
+html.reduced-motion .me-reveal,
+html.reduced-motion .me-hero-enter {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+html.reduced-motion .me-float-cue {
+  animation: none !important;
+}
+
+/* Subtle section eyebrow rule */
+.me-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--me-orange);
+}
+
+.me-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--me-orange), var(--me-sun));
+}
+
+/* Hairline nav link underline */
+.me-nav-link {
+  position: relative;
+}
+
+.me-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.35rem;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--me-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms var(--me-ease);
+}
+
+.me-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ── Subtle Background Doodle Motion ────────────────────── */
+@keyframes meDoodleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes meDoodleFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(4px, 7px, 0) rotate(-1.5deg);
+  }
+}
+
+.me-doodle-float {
+  animation: meDoodleFloat 8s ease-in-out infinite;
+}
+
+.me-doodle-float-slow {
+  animation: meDoodleFloatSlow 11s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-doodle-float,
+  .me-doodle-float-slow {
+    animation: none !important;
+  }
+}
+
+html.reduced-motion .me-doodle-float,
+html.reduced-motion .me-doodle-float-slow {
+  animation: none !important;
+}
+
+html.high-contrast .me-doodles-layer {
+  opacity: 0.2 !important;
+}
+
+/* ── Accessibility Spacing & Line-Height Overrides ─────── */
+html.a11y-line-height main :is(p, li, span, a, blockquote, label) {
+  line-height: var(--line-height) !important;
+}
+
+html.a11y-letter-spacing main :is(p, li, span, a, h1, h2, h3, h4, button, label) {
+  letter-spacing: var(--letter-spacing) !important;
+}
+
+html.a11y-word-spacing main :is(p, li, span, a, h1, h2, h3, h4, button, label) {
+  word-spacing: var(--word-spacing) !important;
+}
+
+/* ── Warm Section Divider Hairline ─────────────────────── */
+.me-section-band {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Joyful Hero & Micro-Delight Animations ────────────── */
+@keyframes meSparkleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(6px, -14px, 0) scale(1.12) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes meSunPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+@keyframes meMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes meBtnSheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.me-sparkle-float {
+  animation: meSparkleFloat 5.5s ease-in-out infinite;
+}
+
+.me-sun-pulse {
+  animation: meSunPulse 6s ease-in-out infinite;
+}
+
+.me-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: meMarquee 32s linear infinite;
+}
+
+.me-marquee-wrap:hover .me-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle light sheen on primary CTA */
+.me-btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.me-btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.34),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.me-btn-primary:hover::after {
+  animation: meBtnSheen 750ms var(--me-ease);
+}
+
+/* Joyful warm glow on interactive cards */
+.me-card-interactive:hover {
+  box-shadow:
+    0 6px 14px rgba(255, 118, 18, 0.08),
+    0 24px 48px -18px rgba(70, 23, 17, 0.22),
+    0 0 0 1px rgba(255, 219, 91, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-sparkle-float,
+  .me-sun-pulse,
+  .me-marquee-track {
+    animation: none !important;
+  }
+  .me-btn-primary:hover::after {
+    animation: none !important;
+  }
+}
+
+html.reduced-motion .me-sparkle-float,
+html.reduced-motion .me-sun-pulse,
+html.reduced-motion .me-marquee-track {
+  animation: none !important;
+}
+
+html.reduced-motion .me-btn-primary:hover::after {
+  animation: none !important;
+}

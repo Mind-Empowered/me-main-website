@@ -13,7 +13,7 @@ const SigninDesktop = ({ form, setForm, error, handleSubmit }) => {
             {/* background gif */}
             <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-                style={{ backgroundImage: "url('/landing-bg.gif')" }}
+                style={{ backgroundImage: "url('/landing-bg-poster.webp')" }}
             ></div>
             {/* overlay */}
             <div className="absolute inset-0 bg-white/20"></div>
