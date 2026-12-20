@@ -1,98 +1,76 @@
-
-import { useState, useEffect } from "react";
-import ImageGallery from "react-image-gallery";
+import { useState } from "react";
+import { PhotoProvider, PhotoView } from 'react-photo-view';
+import 'react-photo-view/dist/react-photo-view.css';
 import { translations } from "../translations";
-import "react-image-gallery/styles/css/image-gallery.css";
+import Reveal from "./Reveal";
+
+const testimonialItems = Array.from({ length: 7 }, (_, i) => ({
+  id: i + 1,
+  src: `https://me-website-assets.s3.ap-south-1.amazonaws.com/testimonials/2024/ME_testimonials+(${i + 1}).jpg`,
+  alt: `Student testimonial ${i + 1} for Mind Empowered`,
+}));
 
 const Testimonials = ({ language }) => {
-  const [testimonials, setTestimonials] = useState([]);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    try {
-      const tempTestimonials = [];
-      for (let index = 1; index < 8; index++) {
-        tempTestimonials.push({
-          original: `https://me-website-assets.s3.ap-south-1.amazonaws.com/testimonials/2024/ME_testimonials+(${index}).jpg`,
-          thumbnail: `https://me-website-assets.s3.ap-south-1.amazonaws.com/testimonials/2024/ME_testimonials+(${index}).jpg`,
-        });
-      }
-      setTestimonials(tempTestimonials);
-    } catch (err) {
-      console.error("Error loading testimonials:", err);
-      setError(err.message);
-    }
-  }, []);
-
-  if (error) {
-    return (
-      <div className="text-red-600">
-        Error loading testimonials: {error}
-      </div>
-    );
-  }
+  const [showAll, setShowAll] = useState(false);
+  const isMl = language === 'ml';
+  const headingClass = isMl ? 'font-ml' : 'font-display';
+  const visibleItems = showAll ? testimonialItems : testimonialItems.slice(0, 3);
 
   return (
-    <div>
-      <div>
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#461711] mb-4 leading-none">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ffdb5b] to-[#ff7612]" style={{ fontFamily: language === 'ml' ? 'Manjari, sans-serif' : 'inherit' }}>
-              {translations.testimonials.title[language]}
-            </span>
+    <div className="w-full">
+      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="max-w-2xl">
+          <p className="me-eyebrow mb-3.5">
+            {isMl ? 'ശബ്ദങ്ങൾ' : 'Community Voices'}
+          </p>
+          <h2 className={`${headingClass} text-3xl sm:text-4xl font-bold text-[#461711] tracking-[-0.02em] leading-tight`}>
+            {translations.testimonials.title[language]}
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed" style={{ fontFamily: language === 'ml' ? 'Manjari, sans-serif' : 'inherit' }}>
+          <p className={`${isMl ? 'font-ml' : ''} mt-2.5 text-base text-[#6f544b] leading-relaxed`}>
             {translations.testimonials.subtitle[language]}
           </p>
-          <div className="w-20 h-1 bg-gradient-to-r from-[#ff7612] to-[#ffdb5b] mx-auto rounded-full mt-4"></div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-4 lg:p-6 border border-gray-100">
-          {testimonials.length > 0 ? (
-            <ImageGallery
-              items={testimonials}
-              autoPlay={true}
-              slideInterval={5000}
-              showPlayButton={false}
-              showFullscreenButton={true}
-              showNav={true}
-              showThumbnails={true}
-              showBullets={false}
-              additionalClass="testimonial-gallery"
-              renderLeftNav={(onClick, disabled) => (
+        <button
+          type="button"
+          onClick={() => setShowAll((prev) => !prev)}
+          className="me-btn-outline self-start sm:self-auto px-5 py-2.5 text-sm whitespace-nowrap"
+        >
+          {showAll
+            ? (isMl ? 'കുറച്ചു കാണിക്കുക' : 'Show fewer')
+            : (isMl ? `എല്ലാ ${testimonialItems.length} സാക്ഷ്യപത്രങ്ങളും` : `View all ${testimonialItems.length}`)}
+        </button>
+      </Reveal>
+
+      <PhotoProvider maskOpacity={0.92}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {visibleItems.map((item, idx) => (
+            <Reveal key={item.id} delay={(idx % 3) * 70}>
+              <PhotoView src={item.src}>
                 <button
-                  onClick={onClick}
-                  disabled={disabled}
-                  className="absolute left-0 md:-left-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/80 hover:bg-white rounded-full p-1 shadow-md hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  type="button"
+                  className="group me-card-interactive overflow-hidden w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7612]"
                 >
-                  <svg className="w-6 h-6 text-[#461711]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
-                  </svg>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f5efe2]">
+                    <img
+                      src={item.src}
+                      alt={item.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-[#461711]/80 text-[#fdfbf5] flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zM11 8v6M8 11h6" />
+                      </svg>
+                    </span>
+                  </div>
                 </button>
-              )}
-              renderRightNav={(onClick, disabled) => (
-                <button
-                  onClick={onClick}
-                  disabled={disabled}
-                  className="absolute right-0 md:-right-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/80 hover:bg-white rounded-full p-1 shadow-md hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <svg className="w-6 h-6 text-[#461711]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              )}
-            />
-          ) : (
-            <div className="text-center py-12">
-              <div className="bg-gray-100 rounded-2xl p-8 max-w-md mx-auto">
-                <p className="text-lg text-gray-600 font-medium">
-                  Loading testimonials...
-                </p>
-              </div>
-            </div>
-          )}
+              </PhotoView>
+            </Reveal>
+          ))}
         </div>
-      </div>
+      </PhotoProvider>
     </div>
   );
 };

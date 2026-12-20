@@ -1,8 +1,9 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { translations } from '../translations';
+import Reveal from './Reveal';
 
-const imageFilenames = [
+const coachFilenames = [
     "Akhil T S, Kerala.jpeg", "Angana Mukherjee Sharma, Mumbai.jpeg", "Anoop Krishnan, Canada.jpeg",
     "Anu Suraj, Kochi.jpeg", "Anupama Menon,United Kingdom.jpg", "Arjun Gupta, Delhi.jpeg",
     "Asha Khatri, Jaipur.jpeg", "Ashika Shetty, Bengaluru.jpg", "Ashrita Mahajan,Vadodara.jpeg",
@@ -24,13 +25,26 @@ const imageFilenames = [
 
 const s3BucketURL = "https://me-website-assets.s3.ap-south-1.amazonaws.com/trainers/";
 
-/* ─────────────────────────────────────────────
-   Member Detail Modal
-───────────────────────────────────────────── */
+const parseCoach = (filename) => {
+    const raw = filename.substring(0, filename.lastIndexOf('.')).trim();
+    const parts = raw.split(',').map((s) => s.trim());
+    return {
+        filename,
+        name: parts[0],
+        location: parts.slice(1).join(', '),
+    };
+};
+
+const allCoaches = coachFilenames.map(parseCoach);
+
 const MemberModal = ({ member, language, onClose }) => {
-    // Close on ESC key
+    const isMl = language === 'ml';
+    const headingClass = isMl ? 'font-ml' : 'font-display';
+
     useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        const onKey = (e) => {
+            if (e.key === 'Escape') onClose();
+        };
         document.addEventListener('keydown', onKey);
         document.body.style.overflow = 'hidden';
         return () => {
@@ -43,51 +57,44 @@ const MemberModal = ({ member, language, onClose }) => {
 
     return ReactDOM.createPortal(
         <div
-            className="team-modal-overlay"
+            className="me-modal-backdrop fixed inset-0 z-[9999] bg-[#2f0f0b]/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
             role="dialog"
             aria-modal="true"
             aria-label={member.name[language]}
         >
-            <div className="team-modal-card">
-                {/* Close Button */}
-                <button className="team-modal-close" onClick={onClose} aria-label="Close">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                </button>
+            <div className="me-modal-panel relative bg-[#fdfbf5] rounded-[20px] max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#eadfce]">
+                <div className="h-[3px] w-full bg-gradient-to-r from-[#ff7612] via-[#ffdb5b] to-[#ff7612]" />
+                <div className="p-7 sm:p-8">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close modal"
+                        className="absolute top-4 right-4 p-2 rounded-xl text-[#6f544b] hover:text-[#461711] hover:bg-[#f5efe2] transition-colors"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
 
-                {/* Decorative header gradient */}
-                <div className="team-modal-header-bg" />
-
-                <div className="team-modal-body">
-                    {/* Photo */}
-                    <div className="team-modal-photo-wrap">
-                        <div className="team-modal-glow-ring" />
-                        <div className="team-modal-photo-inner">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="w-24 h-24 rounded-full overflow-hidden ring-4 ring-[#ffdb5b]/45 mb-5 bg-[#f5efe2] shadow-md">
                             <img
                                 src={member.image}
                                 alt={member.name[language]}
-                                className="team-modal-photo"
+                                decoding="async"
+                                className="w-full h-full object-cover"
                             />
                         </div>
-                    </div>
-
-                    {/* Name & Role */}
-                    <h2 className="team-modal-name">{member.name[language]}</h2>
-                    <div className="team-modal-role">{member.role[language]}</div>
-
-                    {/* Bio */}
-                    <p
-                        className="team-modal-bio"
-                        style={{ fontFamily: language === 'ml' ? 'Manjari, sans-serif' : 'inherit' }}
-                    >
-                        {member.bio[language]}
-                    </p>
-
-                    {/* Decorative dots */}
-                    <div className="team-modal-dots">
-                        <span /><span /><span />
+                        <h3 className={`${headingClass} text-2xl font-bold text-[#461711]`}>
+                            {member.name[language]}
+                        </h3>
+                        <span className="mt-2 px-3.5 py-1 rounded-full bg-[#f5efe2] border border-[#eadfce] text-[#ff7612] text-xs font-semibold">
+                            {member.role[language]}
+                        </span>
+                        <p className={`${isMl ? 'font-ml' : ''} mt-5 text-[#5a4038] text-sm sm:text-base leading-relaxed`}>
+                            {member.bio[language]}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -96,498 +103,218 @@ const MemberModal = ({ member, language, onClose }) => {
     );
 };
 
-/* ─────────────────────────────────────────────
-   Main Team Component
-───────────────────────────────────────────── */
-const Team = ({ language }) => {
-    const scrollRef = useRef(null);
-    const [scrollProgress, setScrollProgress] = useState(0);
-    const [activeMember, setActiveMember] = useState(null);
-    const [selectedMember, setSelectedMember] = useState(null);
+const AllCoachesModal = ({ language, onClose }) => {
+    const [query, setQuery] = useState('');
+    const isMl = language === 'ml';
+    const headingClass = isMl ? 'font-ml' : 'font-display';
 
-    // Intersection Observer for mobile animations
     useEffect(() => {
-        const observerOptions = {
-            root: scrollRef.current,
-            threshold: 0.6,
+        const onKey = (e) => {
+            if (e.key === 'Escape') onClose();
         };
+        document.addEventListener('keydown', onKey);
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.body.style.overflow = '';
+        };
+    }, [onClose]);
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    setActiveMember(entry.target.getAttribute('data-key'));
-                }
-            });
-        }, observerOptions);
+    const filtered = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return allCoaches;
+        return allCoaches.filter(
+            (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.location.toLowerCase().includes(q)
+        );
+    }, [query]);
 
-        const cards = scrollRef.current?.querySelectorAll('.team-card');
-        cards?.forEach((card) => observer.observe(card));
-
-        return () => observer.disconnect();
-    }, [language]);
-
-    const handleScroll = () => {
-        if (scrollRef.current) {
-            const container = scrollRef.current;
-            const scrollLeft = container.scrollLeft;
-            const scrollWidth = container.scrollWidth - container.clientWidth;
-            const progress = scrollWidth > 0 ? (scrollLeft / scrollWidth) * 100 : 0;
-            setScrollProgress(progress);
-        }
-    };
-
-    useEffect(() => {
-        const container = scrollRef.current;
-        if (container) {
-            container.addEventListener('scroll', handleScroll);
-            return () => container.removeEventListener('scroll', handleScroll);
-        }
-    }, []);
-
-    const coachesExtended = [...imageFilenames, ...imageFilenames];
-
-    return (
-        <div className="relative isolate">
-            <style>{`
-                /* ── Marquee ── */
-                @keyframes marquee {
-                    0%   { transform: translateX(0); }
-                    100% { transform: translateX(-50%); }
-                }
-                .animate-marquee-infinite {
-                    display: flex;
-                    width: max-content;
-                    animation: marquee 80s linear infinite;
-                }
-                .group\/marquee:hover .animate-marquee-infinite {
-                    animation-play-state: paused;
-                }
-
-                /* ── Coach Card ── */
-                .coach-card {
-                    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-                    transform-style: preserve-3d;
-                }
-                .coach-card:hover {
-                    transform: translateY(-12px) scale(1.02);
-                    box-shadow: 0 25px 50px -12px rgba(70, 23, 17, 0.15);
-                }
-                .coach-image-container {
-                    position: relative;
-                    transition: all 0.5s ease;
-                }
-                .coach-card:hover .coach-image-container {
-                    transform: translateZ(20px);
-                }
-                .coach-image-glow {
-                    position: absolute;
-                    inset: -2px;
-                    background: linear-gradient(135deg, #ff7612, #ffdb5b);
-                    border-radius: 2rem;
-                    opacity: 0;
-                    filter: blur(8px);
-                    transition: opacity 0.5s ease;
-                }
-                .coach-card:hover .coach-image-glow {
-                    opacity: 0.3;
-                }
-
-                /* ── Team card compact ── */
-                .team-card-active .glow-ring { opacity: 1; transform: rotate(180deg); }
-                .team-card-active img         { filter: grayscale(0); transform: scale(1.05); }
-
-                /* ── Modal overlay ── */
-                .team-modal-overlay {
-                    position: fixed;
-                    inset: 0;
-                    z-index: 9999;
-                    background: rgba(0,0,0,0.55);
-                    backdrop-filter: blur(6px);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    padding: 1rem;
-                    animation: modalFadeIn 0.25s ease;
-                }
-                @keyframes modalFadeIn {
-                    from { opacity: 0; }
-                    to   { opacity: 1; }
-                }
-
-                /* ── Modal card ── */
-                .team-modal-card {
-                    position: relative;
-                    background: #fff;
-                    border-radius: 2rem;
-                    max-width: 480px;
-                    width: 100%;
-                    max-height: 90vh;
-                    overflow-y: auto;
-                    box-shadow: 0 32px 80px rgba(70,23,17,0.22);
-                    animation: modalSlideUp 0.3s cubic-bezier(.22,.68,0,1.3);
-                }
-                @keyframes modalSlideUp {
-                    from { opacity: 0; transform: translateY(40px) scale(0.96); }
-                    to   { opacity: 1; transform: translateY(0)   scale(1); }
-                }
-
-                /* ── Decorative header band ── */
-                .team-modal-header-bg {
-                    height: 110px;
-                    background: linear-gradient(135deg, #ff7612 0%, #ffdb5b 100%);
-                    border-radius: 2rem 2rem 0 0;
-                }
-
-                /* ── Close button ── */
-                .team-modal-close {
-                    position: absolute;
-                    top: 1rem;
-                    right: 1rem;
-                    z-index: 10;
-                    width: 36px; height: 36px;
-                    border-radius: 50%;
-                    border: none;
-                    background: rgba(255,255,255,0.85);
-                    backdrop-filter: blur(4px);
-                    cursor: pointer;
-                    display: flex; align-items: center; justify-content: center;
-                    color: #461711;
-                    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-                }
-
-                /* ── Modal body ── */
-                .team-modal-body {
-                    padding: 0 2rem 2rem;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    text-align: center;
-                }
-
-                /* ── Modal photo ── */
-                .team-modal-photo-wrap {
-                    position: relative;
-                    width: 120px; height: 120px;
-                    margin-top: -60px;
-                    margin-bottom: 1.25rem;
-                    flex-shrink: 0;
-                }
-                .team-modal-glow-ring {
-                    position: absolute;
-                    inset: -6px;
-                    background: linear-gradient(135deg, #ff7612, #ffdb5b);
-                    border-radius: 50%;
-                    opacity: 0.9;
-                    animation: spinSlow 8s linear infinite;
-                }
-                @keyframes spinSlow {
-                    from { transform: rotate(0deg); }
-                    to   { transform: rotate(360deg); }
-                }
-                .team-modal-photo-inner {
-                    position: absolute;
-                    inset: 4px;
-                    border-radius: 50%;
-                    overflow: hidden;
-                    background: #fff;
-                    box-shadow: 0 4px 20px rgba(70,23,17,0.15);
-                }
-                .team-modal-photo {
-                    width: 100%; height: 100%;
-                    object-fit: cover;
-                    border-radius: 50%;
-                }
-
-                /* ── Modal text ── */
-                .team-modal-name {
-                    font-size: 1.5rem;
-                    font-weight: 900;
-                    color: #461711;
-                    margin: 0 0 0.4rem;
-                    letter-spacing: -0.02em;
-                }
-                .team-modal-role {
-                    display: inline-block;
-                    padding: 0.25rem 1rem;
-                    border-radius: 999px;
-                    background: #fff3e8;
-                    border: 1px solid #ffdcc0;
-                    color: #ff7612;
-                    font-size: 0.8rem;
-                    font-weight: 700;
-                    margin-bottom: 1.4rem;
-                    letter-spacing: 0.01em;
-                }
-                .team-modal-bio {
-                    color: #555;
-                    line-height: 1.75;
-                    font-size: 0.97rem;
-                    margin: 0 0 1.25rem;
-                }
-                .team-modal-dots {
-                    display: flex; gap: 8px; justify-content: center;
-                }
-                .team-modal-dots span {
-                    width: 8px; height: 8px;
-                    border-radius: 50%;
-                    background: linear-gradient(135deg, #ff7612, #ffdb5b);
-                    opacity: 0.7;
-                }
-                .team-modal-dots span:nth-child(2) { opacity: 0.5; }
-                .team-modal-dots span:nth-child(3) { opacity: 0.3; }
-
-                /* ── Compact card styles ── */
-                .team-member-card {
-                    cursor: pointer;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    text-align: center;
-                    padding: 1rem 0.75rem;
-                    background: #fff;
-                    border-radius: 1rem;
-                    box-shadow: 0 4px 20px rgba(70,23,17,0.06);
-                    border: 1px solid #f5f0ee;
-                    position: relative;
-                    overflow: hidden;
-                    transition: all 0.3s ease;
-                }
-                .team-member-card:hover {
-                    box-shadow: 0 10px 30px rgba(70,23,17,0.12);
-                    transform: translateY(-4px);
-                    border-color: #ff7612/20;
-                }
-                .team-member-card::before {
-                    content: '';
-                    position: absolute;
-                    top: 0; left: 0; right: 0;
-                    height: 4px;
-                    background: linear-gradient(90deg, #ff7612, #ffdb5b);
-                    border-radius: 1.5rem 1.5rem 0 0;
-                }
-
-                .team-card-photo-wrap {
-                    position: relative;
-                    width: 76px; height: 76px;
-                    margin-bottom: 0.75rem;
-                }
-                .team-card-glow {
-                    position: absolute;
-                    inset: -4px;
-                    background: linear-gradient(135deg, #ff7612, #ffdb5b);
-                    border-radius: 50%;
-                    opacity: 0;
-                    transition: opacity 0.3s ease;
-                }
-                .team-member-card:hover .team-card-glow {
-                    opacity: 0.15;
-                }
-                .team-card-photo-inner {
-                    position: absolute;
-                    inset: 0;
-                    border-radius: 50%;
-                    overflow: hidden;
-                    background: #fff;
-                    box-shadow: 0 2px 10px rgba(70,23,17,0.1);
-                }
-                .team-card-photo-inner img {
-                    width: 100%; height: 100%;
-                    object-fit: cover;
-                    border-radius: 50%;
-                    transition: transform 0.5s ease;
-                }
-                .team-member-card:hover .team-card-photo-inner img {
-                    transform: scale(1.1);
-                }
-                .team-card-name {
-                    font-size: 1rem;
-                    font-weight: 800;
-                    color: #461711;
-                    margin: 0 0 0.2rem;
-                    letter-spacing: -0.01em;
-                }
-                .team-card-role {
-                    font-size: 0.65rem;
-                    font-weight: 700;
-                    color: #ff7612;
-                    background: #fff3e8;
-                    border: 1px solid #ffdcc0;
-                    padding: 0.15rem 0.5rem;
-                    border-radius: 999px;
-                    margin-bottom: 0.6rem;
-                    max-width: 95%;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-                .team-card-cta {
-                    font-size: 0.7rem;
-                    font-weight: 700;
-                    color: #461711;
-                    opacity: 0.6;
-                    letter-spacing: 0.05em;
-                    text-transform: uppercase;
-                    display: flex;
-                    align-items: center;
-                    gap: 4px;
-                    transition: all 0.3s ease;
-                }
-                .team-member-card:hover .team-card-cta {
-                    opacity: 1;
-                    color: #ff7612;
-                    gap: 6px;
-                }
-            `}</style>
-
-            {/* ── Background Decoration ── */}
-            <div className="absolute top-0 right-0 -z-10 w-96 h-96 bg-orange-50/50 rounded-full blur-3xl animate-pulse" />
-
-            {/* ── Section Header ── */}
-            <div className="text-center mb-16 md:mb-20">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100/50 text-[#ff7612] text-xs font-bold tracking-widest uppercase mb-4">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff7612]" />
-                    Our Leadership
-                </div>
-                <h2 className="text-4xl md:text-6xl font-extrabold text-[#461711] mb-6 leading-tight">
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff7612] to-[#ffdb5b]">
-                        {translations.team.title[language]}
-                    </span>
-                </h2>
-                <div className="w-24 h-1.5 bg-gradient-to-r from-[#ff7612] to-[#ffdb5b] mx-auto mb-6 rounded-full" />
-                <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed font-medium">
-                    {translations.team.subtitle[language]}
-                </p>
-            </div>
-
-            {/* ── Team Cards Grid ── */}
-            <div className="relative">
-                <div
-                    ref={scrollRef}
-                    className="flex overflow-x-auto md:grid md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5 pb-8 -mx-4 px-4 md:mx-0 md:px-0 snap-x snap-mandatory hide-scrollbar"
-                >
-                    {translations.teamMembers.map((member) => (
-                        <div
-                            key={member.key}
-                            data-key={member.key}
-                            className={`team-card flex-shrink-0 w-[85vw] sm:w-[45vw] md:w-full snap-center md:snap-align-none ${activeMember === member.key ? 'team-card-active' : ''}`}
+    return ReactDOM.createPortal(
+        <div
+            className="me-modal-backdrop fixed inset-0 z-[9999] bg-[#2f0f0b]/75 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={translations.team.coachesTitle[language]}
+        >
+            <div className="me-modal-panel bg-[#fdfbf5] rounded-[20px] max-w-5xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[#eadfce] overflow-hidden">
+                <div className="h-[3px] w-full bg-gradient-to-r from-[#ff7612] via-[#ffdb5b] to-[#ff7612] flex-shrink-0" />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 border-b border-[#eadfce] bg-white">
+                    <div>
+                        <h3 className={`${headingClass} text-xl sm:text-2xl font-bold text-[#461711]`}>
+                            {translations.team.coachesTitle[language]} ({allCoaches.length})
+                        </h3>
+                        <p className={`${isMl ? 'font-ml' : ''} text-xs sm:text-sm text-[#6f544b] mt-0.5`}>
+                            {translations.team.coachesSubtitle[language]}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search by name or city..."
+                            className="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-[#fdfbf5] border border-[#eadfce] text-sm text-[#461711] placeholder-[#9c8279] focus:outline-none focus:ring-2 focus:ring-[#ff7612]/35 focus:border-[#ff7612]"
+                        />
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close coaches directory"
+                            className="p-2 rounded-xl text-[#6f544b] hover:text-[#461711] hover:bg-[#f5efe2] transition-colors flex-shrink-0"
                         >
-                            <button
-                                className="team-member-card w-full"
-                                onClick={() => setSelectedMember(member)}
-                                aria-label={`View ${member.name[language]}'s profile`}
-                            >
-                                {/* Photo */}
-                                <div className="team-card-photo-wrap">
-                                    <div className="team-card-glow" />
-                                    <div className="team-card-photo-inner">
-                                        <img src={member.image} alt={member.name[language]} />
-                                    </div>
-                                </div>
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
 
-                                {/* Name */}
-                                <p className="team-card-name">{member.name[language]}</p>
-
-                                {/* Role / Status */}
-                                <span className="team-card-role">{member.role[language]}</span>
-
-                                {/* "View profile" hint */}
-                                <span className="team-card-cta">
-                                    View profile
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                        <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
-                                    </svg>
-                                </span>
-                            </button>
+                <div className="p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    {filtered.map((coach) => (
+                        <div key={coach.filename} className="me-card p-3 text-center">
+                            <div className="aspect-square rounded-xl overflow-hidden bg-[#f5efe2] mb-2.5">
+                                <img
+                                    src={`${s3BucketURL}${coach.filename}`}
+                                    alt={coach.name}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover object-top"
+                                />
+                            </div>
+                            <p className="text-sm font-semibold text-[#461711] truncate">{coach.name}</p>
+                            {coach.location && (
+                                <p className="text-[11px] text-[#6f544b] mt-0.5 truncate">{coach.location}</p>
+                            )}
                         </div>
                     ))}
-                </div>
-
-                {/* Mobile Scroll Progress */}
-                <div className="md:hidden mt-4 px-12">
-                    <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                        <div
-                            className="h-full bg-gradient-to-r from-[#ffdb5b] to-[#ff7612] transition-all duration-300 ease-out rounded-full shadow-[0_0_10px_rgba(255,118,18,0.3)]"
-                            style={{ width: `${scrollProgress}%` }}
-                        />
-                    </div>
+                    {filtered.length === 0 && (
+                        <p className="col-span-full text-center text-sm text-[#6f544b] py-10">
+                            No coaches match "{query}".
+                        </p>
+                    )}
                 </div>
             </div>
+        </div>,
+        document.body
+    );
+};
 
-            {/* ── ME Empowerment Coaches Section ── */}
-            <div className="mt-24 lg:mt-32 relative overflow-hidden">
-                <div className="absolute top-1/2 left-0 -translate-y-1/2 -z-10 w-64 h-64 bg-yellow-50/50 rounded-full blur-3xl" />
+const Team = ({ language }) => {
+    const [selectedMember, setSelectedMember] = useState(null);
+    const [showAllCoaches, setShowAllCoaches] = useState(false);
+    const isMl = language === 'ml';
+    const headingClass = isMl ? 'font-ml' : 'font-display';
+    const featuredCoaches = allCoaches.slice(0, 8);
 
-                <div className="text-center mb-16 px-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#461711]/5 text-[#461711] text-xs font-bold tracking-widest uppercase mb-4">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#461711]" />
-                        Expert Mentorship
-                    </div>
-                    <h3 className="text-3xl md:text-5xl font-extrabold text-[#461711] mb-6">
-                        {translations.team.coachesTitle[language]}
-                    </h3>
-                    <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                        {translations.team.coachesSubtitle[language]}
-                    </p>
-                    <div className="w-20 h-1.5 bg-gradient-to-r from-[#ff7612] to-[#ffdb5b] mx-auto mt-6 rounded-full" />
-                </div>
+    return (
+        <div className="w-full">
+            {/* Core Team Header */}
+            <Reveal className="max-w-2xl mb-14">
+                <p className="me-eyebrow mb-4">
+                    {isMl ? 'നേതൃത്വം' : 'People & Leadership'}
+                </p>
+                <h2 className={`${headingClass} text-3xl sm:text-4xl lg:text-[46px] font-bold text-[#461711] tracking-[-0.02em] leading-[1.1]`}>
+                    {translations.team.title[language]}
+                </h2>
+                <p className={`${isMl ? 'font-ml' : ''} mt-4 text-base sm:text-lg text-[#6f544b] leading-relaxed`}>
+                    {translations.team.subtitle[language]}
+                </p>
+            </Reveal>
 
-                <div className="relative group/marquee bg-white/50 backdrop-blur-sm py-16 border-y border-orange-100/50">
-                    <div className="animate-marquee-infinite">
-                        {coachesExtended.map((filename, index) => {
-                            const trainerFull = filename.substring(0, filename.lastIndexOf('.')).trim();
-                            const [tName, tLoc] = trainerFull.split(',').map(s => s.trim());
-                            
-                            return (
-                                <div
-                                    key={`${trainerFull}-${index}`}
-                                    className="coach-card flex-shrink-0 w-[55vw] sm:w-[35vw] md:w-[25vw] lg:w-[18vw] mx-6 bg-white rounded-[2.5rem] p-6 shadow-xl shadow-[#461711]/5 border border-gray-100 group/item relative overflow-hidden"
-                                >
-                                    {/* Decorative gradient reveal on hover */}
-                                    <div className="absolute inset-0 bg-gradient-to-br from-[#ff7612]/5 to-[#ffdb5b]/5 opacity-0 group-hover/item:opacity-100 transition-opacity duration-500" />
-                                    
-                                    <div className="relative z-10 text-center">
-                                        <div className="coach-image-container mb-6">
-                                            <div className="coach-image-glow" />
-                                            <div className="relative overflow-hidden rounded-[2rem] bg-gray-50 aspect-square flex items-center justify-center p-4 ring-1 ring-gray-100 group-hover/item:ring-[#ff7612]/20 transition-all">
-                                                <img
-                                                    src={`${s3BucketURL}${filename}`}
-                                                    alt={tName}
-                                                    className="w-full h-full object-contain transition-transform duration-700 group-hover/item:scale-110"
-                                                />
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="space-y-1">
-                                            <div className="text-sm md:text-base font-black text-[#461711] group-hover/item:text-[#ff7612] transition-colors line-clamp-1">
-                                                {tName}
-                                            </div>
-                                            {tLoc && (
-                                                <div className="text-[10px] md:text-[11px] font-bold text-gray-400 uppercase tracking-[0.15em] flex items-center justify-center gap-1.5">
-                                                    <span className="w-1 h-1 rounded-full bg-[#ffdb5b]" />
-                                                    {tLoc}
-                                                </div>
-                                            )}
-                                        </div>
-                                        
-                                        {/* Badge pattern */}
-                                        <div className="absolute -bottom-4 -right-4 w-12 h-12 border-4 border-orange-50 rounded-full opacity-20 group-hover/item:scale-150 transition-transform duration-700" />
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-                    <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-                </div>
+            {/* Uniform Core Team Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+                {translations.teamMembers.map((member, idx) => (
+                    <Reveal key={member.key} delay={(idx % 4) * 60} className="h-full">
+                        <button
+                            type="button"
+                            onClick={() => setSelectedMember(member)}
+                            className="group me-card-interactive w-full h-full p-5 sm:p-6 text-center flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7612]"
+                        >
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#f5efe2] ring-2 ring-[#eadfce] group-hover:ring-[#ff7612]/60 transition-all duration-300 mb-4 flex-shrink-0">
+                                <img
+                                    src={member.image}
+                                    alt={member.name[language]}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                />
+                            </div>
+                            <h3 className={`${headingClass} text-base sm:text-[18px] font-bold text-[#461711]`}>
+                                {member.name[language]}
+                            </h3>
+                            <p className={`${isMl ? 'font-ml' : ''} text-xs font-medium text-[#ff7612] mt-1 line-clamp-2`}>
+                                {member.role[language]}
+                            </p>
+                            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#6f544b] group-hover:text-[#461711] transition-colors">
+                                {isMl ? 'കൂടുതൽ' : 'Read bio'}
+                                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                            </span>
+                        </button>
+                    </Reveal>
+                ))}
             </div>
 
-            {/* ── Member Detail Modal ── */}
+            {/* Compact Featured Coaches Strip */}
+            <Reveal delay={60} className="mt-16 pt-12 border-t border-[#eadfce]">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <h3 className={`${headingClass} text-2xl sm:text-3xl font-bold text-[#461711]`}>
+                            {translations.team.coachesTitle[language]}
+                        </h3>
+                        <p className={`${isMl ? 'font-ml' : ''} mt-1.5 text-sm sm:text-base text-[#6f544b] max-w-xl`}>
+                            {translations.team.coachesSubtitle[language]}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowAllCoaches(true)}
+                        className="me-btn-outline self-start sm:self-auto px-5 py-2.5 text-sm whitespace-nowrap"
+                    >
+                        {isMl
+                            ? `എല്ലാ ${allCoaches.length} പരിശീലകരും`
+                            : `View all ${allCoaches.length} coaches`}
+                    </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+                    {featuredCoaches.map((coach) => (
+                        <button
+                            key={coach.filename}
+                            type="button"
+                            onClick={() => setShowAllCoaches(true)}
+                            className="group text-center focus:outline-none"
+                        >
+                            <div className="me-card-interactive aspect-square overflow-hidden p-0 mb-2.5 rounded-2xl">
+                                <img
+                                    src={`${s3BucketURL}${coach.filename}`}
+                                    alt={coach.name}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                                />
+                            </div>
+                            <p className="text-xs font-semibold text-[#461711] group-hover:text-[#ff7612] transition-colors truncate">{coach.name}</p>
+                            {coach.location && (
+                                <p className="text-[10px] text-[#6f544b] truncate">{coach.location}</p>
+                            )}
+                        </button>
+                    ))}
+                </div>
+            </Reveal>
+
             {selectedMember && (
                 <MemberModal
                     member={selectedMember}
                     language={language}
                     onClose={() => setSelectedMember(null)}
+                />
+            )}
+
+            {showAllCoaches && (
+                <AllCoachesModal
+                    language={language}
+                    onClose={() => setShowAllCoaches(false)}
                 />
             )}
         </div>

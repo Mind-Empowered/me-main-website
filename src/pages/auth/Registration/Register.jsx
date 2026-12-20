@@ -47,9 +47,11 @@ const Register = () => {
 	});
 
 	const [error, setError] = useState(null);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [snackbarMessage, setSnackbarMessage] = useState(null);
 	const [snackbarVariant, setSnackbarVariant] = useState("error");
 	const snackbarTimeoutRef = useRef(null);
+	const redirectTimeoutRef = useRef(null);
 
 	const showSnackbar = (message) => {
 		showSnackbarWithVariant(message, "error");
@@ -72,6 +74,9 @@ const Register = () => {
 		return () => {
 			if (snackbarTimeoutRef.current) {
 				clearTimeout(snackbarTimeoutRef.current);
+			}
+			if (redirectTimeoutRef.current) {
+				clearTimeout(redirectTimeoutRef.current);
 			}
 		};
 	}, []);
@@ -158,16 +163,18 @@ const Register = () => {
             });
 
             if (error) {
+                const lowerMsg = (error.message || "").toLowerCase();
                 if (
-                    error.message.includes("User already registered") ||
-                    error.message.includes("already exists")
+                    lowerMsg.includes("user already registered") ||
+                    lowerMsg.includes("already exists") ||
+                    lowerMsg.includes("already registered")
                 ) {
-                    const message = "User already exists with this email address.";
+                    const message = "An account already exists with this email address. Redirecting to sign in...";
                     setError(message);
                     showSnackbarWithVariant(message, "error");
-                    window.setTimeout(() => {
+                    redirectTimeoutRef.current = window.setTimeout(() => {
                         window.location.href = "/signin";
-                    }, 1800);
+                    }, 2500);
                     return error;
                 }
 
@@ -177,11 +184,27 @@ const Register = () => {
                 return error;
             }
 
+            // Supabase returns an obfuscated user with empty identities when
+            // email confirmation is enabled and the email is already registered.
+            if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                const message = "An account already exists with this email address. Please sign in instead.";
+                setError(message);
+                showSnackbarWithVariant(message, "error");
+                redirectTimeoutRef.current = window.setTimeout(() => {
+                    window.location.href = "/signin";
+                }, 2500);
+                return new Error(message);
+            }
+
             setError(null);
-            showSnackbarWithVariant("Registration successful! Redirecting to sign in...", "success");
-            window.setTimeout(() => {
+            const needsEmailVerification = !data?.session;
+            const successMessage = needsEmailVerification
+                ? "Registration successful! Please check your email to verify your account before signing in."
+                : "Registration successful! Redirecting to sign in...";
+            showSnackbarWithVariant(successMessage, "success");
+            redirectTimeoutRef.current = window.setTimeout(() => {
                 window.location.href = "/signin";
-            }, 1800);
+            }, needsEmailVerification ? 4000 : 1800);
 
             return null;
         } catch (err) {
@@ -216,10 +239,12 @@ const Register = () => {
 	};
 
 	const handleRegisterStep5 = async (photoFileData) => {
-		const result = await registerForm(photoFileData);
-		if (result) {
-			const message = result?.message || "Registration failed. Please try again.";
-			showSnackbar(message);
+		if (isSubmitting) return;
+		setIsSubmitting(true);
+		try {
+			await registerForm(photoFileData);
+		} finally {
+			setIsSubmitting(false);
 		}
 	};
 
@@ -235,7 +260,7 @@ const Register = () => {
 				</div>
 			)}
 			<div className="block">
-				<RegistrationDesktop form={form} setForm={setForm} error={error} handleSubmit={handleSubmit} onRegisterStep5={handleRegisterStep5} />
+				<RegistrationDesktop form={form} setForm={setForm} error={error} handleSubmit={handleSubmit} onRegisterStep5={handleRegisterStep5} isSubmitting={isSubmitting} />
 			</div>
 		</>
 	);
