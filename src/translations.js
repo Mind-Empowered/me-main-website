@@ -124,7 +124,7 @@ export const translations = {
             key: 'sreela',
             image: "/team/founder2.webp",
             name: { en: "Sreela Menon", ml: "ശ്രീലാ മേനോൻ" },
-            role: { en: "Co-Founder", ml: "സഹ-സ്ഥാപക" },
+            role: { en: "Founder", ml: "സ്ഥാപക" },
             bio: { en: "An excellent human resource manager. Post her MBA from Birla Institute of Management Technology in Delhi, she has worked for 12 years in Recruitments as well as Learning and Development centers of corporates like E-lixir Web Solutions and Oracle Financial Software Services. At Mind Empowered, Sreela is responsible for the Finance and operations simultaneously offering freelance training in areas such as Behaviour Training, Softskill Development, Interview Etiquette and Corporate recruitment.", ml: "ഒരു മികച്ച ഹ്യൂമൻ റിസോഴ്‌സ് മാനേജർ. ഡൽഹിയിലെ ബിർള ഇൻസ്റ്റിറ്റ്യൂട്ട് ഓഫ് മാനേജ്‌മെന്റ് ടെക്‌നോളജിയിൽ നിന്ന് എംബിഎ കഴിഞ്ഞ ശേഷം, ഇ-ലിക്‌സിർ വെബ് സൊല്യൂഷൻസ്, ഒറാക്കിൾ ഫിനാൻഷ്യൽ സോഫ്റ്റ്‌വെയർ സർവീസസ് തുടങ്ങിയ കോർപ്പറേറ്റുകളുടെ റിക്രൂട്ട്‌മെന്റ്, ലേണിംഗ് ആൻഡ് ഡെവലപ്‌മെന്റ് സെന്ററുകളിൽ 12 വർഷം പ്രവർത്തിച്ചു. മൈൻഡ് എംപവേർഡിൽ, ശ്രീലാ ഫിനാൻസിന്റെയും പ്രവർത്തനങ്ങളുടെയും ഉത്തരവാദിത്തം വഹിക്കുന്നു, ഒപ്പം ബിഹേവിയർ ട്രെയിനിംഗ്, സോഫ്റ്റ്‌സ്‌കിൽ ഡെവലപ്‌മെന്റ്, ഇന്റർവ്യൂ എറ്റിക്വെറ്റ്, കോർപ്പറേറ്റ് റിക്രൂട്ട്‌മെന്റ് തുടങ്ങിയ മേഖലകളിൽ ഫ്രീലാൻസ് പരിശീലനവും നൽകുന്നു." }
         },
         {
@@ -158,15 +158,15 @@ export const translations = {
         {
             key: 'sai',
             image: "/team/sai.webp",
-            name: { en: "Sai", ml: "സായി" },
-            role: { en: "Tech lead", ml: "ടെക് ലീഡ്" },
+            name: { en: "Sai Suresh Krishna", ml: "സായി സുരേഷ് കൃഷ്ണ" },
+            role: { en: "Hardware Lead", ml: "ഹാർഡ്‌വെയർ ലീഡ്" },
             bio: { en: "I’m Sai.. I'm someone who is passionate about tech, driven by faith, and committed to making a difference.", ml: "ഞാൻ സായി.. സാങ്കേതികവിദ്യയോട് താല്പര്യമുള്ള, വിശ്വാസത്താൽ നയിക്കപ്പെടുന്ന, മാറ്റങ്ങൾ വരുത്താൻ പ്രതിജ്ഞാബദ്ധനായ ഒരാളാണ് ഞാൻ." }
         },
         {
             key: 'abiram',
             image: "/team/abiram.webp",
-            name: { en: "Abiram", ml: "അഭിറാം" },
-            role: { en: "Website developer", ml: "വെബ്സൈറ്റ് ഡെവലപ്പർ" },
+            name: { en: "Abiram T Bijoy", ml: "അഭിറാം ടി ബിജോയ്" },
+            role: { en: "Software Lead", ml: "സോഫ്റ്റ്‌വെയർ ലീഡ്" },
             bio: { en: "I truly believe that technology can make a positive impact on people's lives. I find my greatest joy in using my technical skills to support others, uplift voices, and create tools that make life a little bit easier and brighter.", ml: "സാങ്കേതികവിദ്യയ്ക്ക് ആളുകളുടെ ജീവിതത്തിൽ അനുകൂലമായ മാറ്റമുണ്ടാക്കാൻ കഴിയുമെന്ന് ഞാൻ വിശ്വസിക്കുന്നു. മറ്റുള്ളവരെ സഹായിക്കാനും അവരുടെ ശബ്ദങ്ങൾ ഉയർത്താനും ജീവിതം കുറച്ചുകൂടി എളുപ്പവും ശോഭനവുമാക്കുന്ന ഉപകരണങ്ങൾ സൃഷ്ടിക്കാനും എന്റെ സാങ്കേതിക കഴിവുകൾ ഉപയോഗിക്കുന്നതിലാണ് ഞാൻ എന്റെ ഏറ്റവും വലിയ സന്തോഷം കണ്ടെത്തുന്നത്." }
         }
     ],

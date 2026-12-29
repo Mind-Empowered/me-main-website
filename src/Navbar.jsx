@@ -22,7 +22,7 @@ const NavLink = ({ item, scrollToSection, scrolled, isMobile = false }) => {
 
   return (
     <button
-      onClick={() => scrollToSection(item.ref)}
+      onClick={() => (item.onClick ? item.onClick() : scrollToSection(item.ref))}
       className={isMobile ? mobileClasses : desktopClasses}
     >
       {item.name}
@@ -458,7 +458,15 @@ const Navbar = ({
             {navItems.map((item) => (
               <NavLink
                 key={item.key}
-                item={item}
+                item={{
+                  ...item,
+                  onClick: item.onClick
+                    ? () => {
+                        item.onClick();
+                        setIsMobileMenuOpen(false);
+                      }
+                    : undefined,
+                }}
                 scrollToSection={handleScrollToSection}
                 scrolled={scrolled}
                 isMobile

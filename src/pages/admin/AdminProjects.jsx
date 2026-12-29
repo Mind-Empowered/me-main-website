@@ -16,6 +16,7 @@ import {
 } from "react-icons/fa";
 import { AdminStatsSkeleton, AdminTableSkeleton } from "../../components/adminDashboard/AdminSkeletons";
 import ConfirmModal from "../../components/adminDashboard/ConfirmModal";
+import AdminFilterMenu from "../../components/adminDashboard/AdminFilterMenu";
 import toast from "react-hot-toast";
 import { logActivity } from "../../services/activityLog";
 
@@ -607,38 +608,15 @@ const AdminProjects = () => {
         </div>
       )}
 
-      {/* Filter Tabs */}
+      {/* Filter Menu */}
       {!loading && (
-        <div className="flex flex-col gap-2 mt-5">
-          <div className="flex gap-2 bg-white rounded-xl px-4 py-2 border border-gray-100 overflow-x-auto whitespace-nowrap scrollbar-hide">
-            <span className="text-xs text-gray-400 self-center mr-1 font-medium">Schedule:</span>
-            {["All", "Ongoing", "Upcoming", "Completed"].map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-1 rounded-full text-sm font-medium transition ${filter === f ? "bg-[#F7F2EC] text-gray-700 border border-gray-200" : "text-gray-500 hover:text-gray-700"}`}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-2 bg-white rounded-xl px-4 py-2 border border-gray-100 overflow-x-auto whitespace-nowrap scrollbar-hide">
-            <span className="text-xs text-gray-400 self-center mr-1 font-medium">Status:</span>
-            {["All", ...ADMIN_STATUSES.map(s => s.value)].map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold capitalize transition border ${
-                  statusFilter === s
-                    ? "bg-[#C97736] text-white border-[#C97736]"
-                    : "border-gray-200 text-gray-500 hover:border-[#C97736] hover:text-[#C97736]"
-                }`}
-              >
-                {s === "All" ? "All" : ADMIN_STATUSES.find(x => x.value === s)?.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <AdminFilterMenu
+          scheduleFilter={filter}
+          onScheduleChange={setFilter}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+          statusOptions={ADMIN_STATUSES}
+        />
       )}
 
       {!loading && finalGroupedProjects.length === 0 && (

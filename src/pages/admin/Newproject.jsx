@@ -8,6 +8,7 @@ import {
   FaPlus,
   FaTrash,
   FaMapMarkerAlt,
+  FaSpinner,
 } from "react-icons/fa";
 import { supabase } from "../../services/supabase-client";
 import { sendNotification } from "../../services/notificationService";
@@ -31,6 +32,7 @@ const AddProject = () => {
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerPreview, setBannerPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
 
   // Multiple venues state
   // Each venue: { id, label, venue, mapUrl }
@@ -122,14 +124,11 @@ const AddProject = () => {
     if (!url) return true;
     try {
       const u = new URL(url);
-      const validHosts = [
-        "maps.google.com",
-        "www.google.com",
-        "goo.gl",
-        "maps.app.goo.gl",
-      ];
-      return validHosts.some(
-        (h) => u.hostname === h || u.hostname.endsWith("." + h),
+      const host = u.hostname.toLowerCase();
+      return (
+        host === "goo.gl" ||
+        host === "maps.app.goo.gl" ||
+        /^(maps\.|www\.)?google\.[a-z.]+$/.test(host)
       );
     } catch {
       return false;
@@ -153,7 +152,13 @@ const AddProject = () => {
         "Enter a valid URL (must start with http:// or https://).";
     }
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const firstError = Object.values(newErrors)[0];
+    if (firstError) {
+      toast.error(firstError);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return false;
+    }
+    return true;
   };
 
   const validateStep2 = () => {
@@ -186,7 +191,13 @@ const AddProject = () => {
         newErrors.volunteersNeeded = "Must be a positive number.";
     }
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const firstError = Object.values(newErrors)[0];
+    if (firstError) {
+      toast.error(firstError);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return false;
+    }
+    return true;
   };
 
   const handleNextStep = () => {
@@ -283,12 +294,15 @@ const AddProject = () => {
 
   // ── Submission ──
   const handleSubmit = async (status) => {
+    if (loading) return;
     if (!validateStep2()) return;
     setLoading(true);
+    setLoadingMessage("Preparing project...");
 
     try {
       let bannerURL = null;
       if (bannerFile) {
+        setLoadingMessage("Uploading banner image...");
         const safeName = bannerFile.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
         const fileName = `banner_${Date.now()}_${safeName}`;
         const { error: uploadError } = await supabase.storage
@@ -298,6 +312,10 @@ const AddProject = () => {
         const { data } = supabase.storage.from("events").getPublicUrl(fileName);
         bannerURL = data.publicUrl;
       }
+
+      setLoadingMessage(
+        status === "publish" ? "Publishing project..." : "Saving draft...",
+      );
 
       const parentProjectId = crypto.randomUUID();
       const defaultVenue = venues[0];
@@ -334,7 +352,7 @@ const AddProject = () => {
           bannerURL,
           bannerAltText: form.bannerAltText.trim() || form.title.trim(),
           is_food_available: form.food,
-          venue_url: assignedVenue.mapUrl.trim() || null,
+          venue_url: assignedVenue.mapUrl.trim() || "",
           enabled: status === "publish",
           admin_status: status,
           is_project: true,
@@ -349,6 +367,7 @@ const AddProject = () => {
       if (error) throw error;
 
       if (status === "publish") {
+        setLoadingMessage("Sending notifications...");
         const firstDateObj = new Date(selectedDates[0]);
         const formattedDate = firstDateObj.toLocaleDateString("en-US", {
           day: "numeric",
@@ -381,6 +400,7 @@ const AddProject = () => {
       toast.error("Failed to create project: " + err.message);
     } finally {
       setLoading(false);
+      setLoadingMessage("");
     }
   };
 
@@ -935,11 +955,20 @@ const AddProject = () => {
                 </div>
               </div>
 
+              {/* Loading banner */}
+              {loading && (
+                <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[#C1622A]/30 bg-orange-50 px-4 py-2.5 text-sm text-[#9c4c1e]">
+                  <FaSpinner className="animate-spin shrink-0" />
+                  <span>{loadingMessage || "Uploading & publishing project..."}</span>
+                </div>
+              )}
+
               {/* Action Buttons */}
               <div className="flex justify-between gap-2 border-t pt-5">
                 <button
                   onClick={() => setStep(1)}
-                  className="bg-gray-200 text-gray-700 text-sm px-5 py-2 rounded-lg hover:bg-gray-300 transition"
+                  disabled={loading}
+                  className="bg-gray-200 text-gray-700 text-sm px-5 py-2 rounded-lg hover:bg-gray-300 transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   ← Previous
                 </button>
@@ -947,16 +976,18 @@ const AddProject = () => {
                   <button
                     onClick={() => handleSubmit("draft")}
                     disabled={loading}
-                    className="border border-gray-300 text-gray-600 text-sm px-5 py-2 rounded-lg hover:bg-gray-50 transition"
+                    className="inline-flex items-center gap-2 border border-gray-300 text-gray-600 text-sm px-5 py-2 rounded-lg hover:bg-gray-50 transition disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Save as Draft
+                    {loading && <FaSpinner className="animate-spin" size={12} />}
+                    {loading ? "Saving..." : "Save as Draft"}
                   </button>
                   <button
                     onClick={() => handleSubmit("publish")}
                     disabled={loading}
-                    className="bg-[#C1622A] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#a8521f] transition"
+                    className="inline-flex items-center gap-2 bg-[#C1622A] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#a8521f] transition disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {loading ? "Publishing..." : "Publish Project"}
+                    {loading && <FaSpinner className="animate-spin" size={12} />}
+                    {loading ? (loadingMessage || "Publishing...") : "Publish Project"}
                   </button>
                 </div>
               </div>

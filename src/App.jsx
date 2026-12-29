@@ -1,6 +1,7 @@
 import "./App.css";
 import { lazy, Suspense, useRef, useState, useEffect } from "react";
-import { FaWheelchair, FaArrowUp } from 'react-icons/fa';
+import { FaWheelchair } from 'react-icons/fa';
+import FaqBot from "./components/FaqBot";
 import Navbar from "./Navbar";
 import {
   Hero,
@@ -78,6 +79,7 @@ function HomePage() {
   const [isDonateModalOpen, setIsDonateModalOpen] = useState(false);
   const [isVolunteerModalOpen, setIsVolunteerModalOpen] = useState(false);
   const [isSponsorModalOpen, setIsSponsorModalOpen] = useState(false);
+  const [isFaqBotOpen, setIsFaqBotOpen] = useState(false);
   const [showAccessibilityMenu, setShowAccessibilityMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [bgSrc, setBgSrc] = useState('/landing-bg-poster.webp');
@@ -216,6 +218,7 @@ function HomePage() {
     { name: language === 'ml' ? 'പദ്ധതികൾ' : 'Programs', ref: programsRef, key: 'programs' },
     { name: translations?.nav?.story?.[language] || 'Story', ref: storyRef, key: 'story' },
     { name: translations?.nav?.team?.[language] || 'Team', ref: teamRef, key: 'team' },
+    { name: language === 'ml' ? 'പതിവുചോദ്യങ്ങൾ' : 'FAQ', onClick: () => setIsFaqBotOpen(true), key: 'faq' },
     { name: language === 'ml' ? 'ബന്ധപ്പെടുക' : 'Contact', ref: contactRef, key: 'contact' },
   ];
 
@@ -272,7 +275,7 @@ function HomePage() {
             alt="Mind Empowered sunset meditation background"
             className="w-full h-screen object-cover"
             decoding="async"
-            fetchPriority="high"
+            fetchpriority="high"
           />
         </div>
 
@@ -625,16 +628,13 @@ function HomePage() {
           <FaWheelchair className="w-5 h-5" />
         </button>
 
-        {scrolled && (
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
-            aria-label="Back to Top"
-            className="fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full bg-[#461711] text-white shadow-md hover:bg-[#ff7612] flex items-center justify-center transition-colors"
-          >
-            <FaArrowUp className="w-4 h-4" />
-          </button>
-        )}
+        <FaqBot
+          isOpen={isFaqBotOpen}
+          onOpen={() => setIsFaqBotOpen(true)}
+          onClose={() => setIsFaqBotOpen(false)}
+          language={language}
+          reducedMotion={reducedMotion}
+        />
 
         {/* Language Selection Modal */}
         {isLanguageModalOpen && (

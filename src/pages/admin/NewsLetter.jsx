@@ -11,6 +11,7 @@ import {
   FaCheckCircle,
   FaEdit,
   FaCheck,
+  FaSpinner,
 } from "react-icons/fa";
 import { AdminNewsletterSkeleton } from "../../components/adminDashboard/AdminSkeletons";
 import ConfirmModal from "../../components/adminDashboard/ConfirmModal";
@@ -36,6 +37,7 @@ const MONTHS = [
 const Newsletter = () => {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState("");
   const [newsletters, setNewsletters] = useState([]);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -79,6 +81,7 @@ const Newsletter = () => {
     setForm({ month: "", year: "" });
   };
   const handleUpload = async () => {
+    if (uploading) return;
     if (!file) return toast.error("Choose a newsletter image first");
     const monthNum = parseInt(form.month);
     const yearNum = parseInt(form.year);
@@ -89,6 +92,7 @@ const Newsletter = () => {
 
     try {
       setUploading(true);
+      setUploadMessage("Uploading newsletter image...");
       setShowPreviewModal(false);
 
       const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
@@ -103,6 +107,7 @@ const Newsletter = () => {
         data: { publicUrl },
       } = supabase.storage.from("newsletters").getPublicUrl(fileName);
 
+      setUploadMessage("Publishing newsletter...");
       const { data: insertedData, error: dbError } = await supabase
         .schema("me_dataspace")
         .from("newsletters")
@@ -130,6 +135,7 @@ const Newsletter = () => {
         entity_id: insertedData?.[0]?.id,
       });
 
+      setUploadMessage("Sending notifications...");
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -147,6 +153,7 @@ const Newsletter = () => {
       toast.error("Upload failed: " + err.message);
     } finally {
       setUploading(false);
+      setUploadMessage("");
     }
   };
 
@@ -355,6 +362,13 @@ const Newsletter = () => {
                     </div>
                   </div>
 
+                  {uploading && (
+                    <div className="flex items-center gap-2.5 rounded-lg border border-[#C1622A]/30 bg-orange-50 px-3.5 py-2 text-sm text-[#9c4c1e]">
+                      <FaSpinner className="animate-spin shrink-0" />
+                      <span>{uploadMessage || "Publishing newsletter..."}</span>
+                    </div>
+                  )}
+
                   {/* File info + actions */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -368,24 +382,26 @@ const Newsletter = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={handleRemoveImage}
-                        className="bg-gray-200 hover:bg-gray-300 text-gray-700 p-2.5 rounded-lg transition"
+                        disabled={uploading}
+                        className="bg-gray-200 hover:bg-gray-300 text-gray-700 p-2.5 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Remove"
                       >
                         <FaTimes size={14} />
                       </button>
                       <button
                         onClick={handlePreviewClick}
-                        className="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-4 py-2.5 rounded-lg text-sm font-semibold transition"
+                        disabled={uploading}
+                        className="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-4 py-2.5 rounded-lg text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <FaEye size={13} /> Preview
                       </button>
                       <button
                         onClick={handleUpload}
                         disabled={uploading}
-                        className="flex items-center gap-2 bg-[#C1622A] hover:bg-[#a24f21] text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition disabled:opacity-50"
+                        className="flex items-center gap-2 bg-[#C1622A] hover:bg-[#a24f21] text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <FaPaperPlane size={13} />
-                        {uploading ? "Publishing..." : "Publish"}
+                        {uploading ? <FaSpinner className="animate-spin" size={13} /> : <FaPaperPlane size={13} />}
+                        {uploading ? (uploadMessage || "Publishing...") : "Publish"}
                       </button>
                     </div>
                   </div>
@@ -556,8 +572,8 @@ const Newsletter = () => {
                 disabled={uploading}
                 className="flex items-center gap-2 px-4 py-2 bg-[#C1622A] hover:bg-[#a24f21] text-white rounded-xl text-xs sm:text-sm font-bold transition disabled:opacity-60 shadow-lg"
               >
-                <FaCheckCircle size={14} />
-                {uploading ? "Publishing..." : "Publish"}
+                {uploading ? <FaSpinner className="animate-spin" size={14} /> : <FaCheckCircle size={14} />}
+                {uploading ? (uploadMessage || "Publishing...") : "Publish"}
               </button>
             </div>
           </div>

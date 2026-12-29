@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaUpload, FaTimes } from "react-icons/fa";
+import { FaUpload, FaTimes, FaSpinner } from "react-icons/fa";
 import { supabase } from "../../services/supabase-client";
 import { sendNotification } from "../../services/notificationService";
 import toast from "react-hot-toast";
@@ -30,6 +30,7 @@ const AddEvent = () => {
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerPreview, setBannerPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -65,6 +66,9 @@ const AddEvent = () => {
     const updated = [...form.venues];
     updated[index][field] = value;
     setForm({ ...form, venues: updated });
+    if (field === "mapUrl" && errors[`mapUrl_${index}`]) {
+      setErrors((prev) => ({ ...prev, [`mapUrl_${index}`]: "" }));
+    }
   };
 
   const addVenue = () => {
@@ -90,14 +94,11 @@ const AddEvent = () => {
     if (!url) return true; // optional
     try {
       const u = new URL(url);
-      const validHosts = [
-        "maps.google.com",
-        "www.google.com",
-        "goo.gl",
-        "maps.app.goo.gl",
-      ];
-      return validHosts.some(
-        (h) => u.hostname === h || u.hostname.endsWith("." + h),
+      const host = u.hostname.toLowerCase();
+      return (
+        host === "goo.gl" ||
+        host === "maps.app.goo.gl" ||
+        /^(maps\.|www\.)?google\.[a-z.]+$/.test(host)
       );
     } catch {
       return false;
@@ -220,7 +221,13 @@ const AddEvent = () => {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const firstError = Object.values(newErrors)[0];
+    if (firstError) {
+      toast.error(firstError);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return false;
+    }
+    return true;
   };
 
   const handleNextStep = () => {
@@ -228,9 +235,11 @@ const AddEvent = () => {
   };
 
   const handleSubmit = async (status) => {
+    if (loading) return;
     if (!validateStep2()) return;
 
     setLoading(true);
+    setLoadingMessage("Preparing event...");
     try {
       const fromDateTime = new Date(
         `${form.startDate}T${form.startTime}`,
@@ -241,6 +250,7 @@ const AddEvent = () => {
 
       let bannerURL = null;
       if (bannerFile) {
+        setLoadingMessage("Uploading banner image...");
         const safeName = bannerFile.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
         const fileName = `banner_${Date.now()}_${safeName}`;
         const { error: uploadError } = await supabase.storage
@@ -251,6 +261,9 @@ const AddEvent = () => {
         bannerURL = data.publicUrl;
       }
 
+      setLoadingMessage(
+        status === "publish" ? "Publishing event..." : "Saving draft...",
+      );
       const { data: insertedData, error } = await supabase
         .schema("me_dataspace")
         .from("events")
@@ -283,12 +296,10 @@ const AddEvent = () => {
             form.venues
               .map((v) => v.mapUrl.trim())
               .filter(Boolean)
-              .join(" | ") || null,
+              .join(" | ") || "",
           status: status === "publish" ? "published" : "draft",
         })
         .select();
-
-      setLoading(false);
 
       if (!error) {
         const { logActivity } = await import("../../services/activityLog");
@@ -300,6 +311,7 @@ const AddEvent = () => {
         });
 
         if (status === "publish") {
+          setLoadingMessage("Sending notifications...");
           const eventDate = new Date(form.startDate).toLocaleDateString("en-US", {
             day: "numeric",
             month: "short",
@@ -308,7 +320,7 @@ const AddEvent = () => {
           const {
             data: { user },
           } = await supabase.auth.getUser();
-          await sendNotification({
+          const { error: notifError } = await sendNotification({
             title: `New Event: ${form.title.trim()}`,
             body: `A new event "${form.title.trim()}" has been scheduled for ${eventDate}. Register now to participate!`,
             type: "event_reminder",
@@ -317,6 +329,9 @@ const AddEvent = () => {
             metadata: { event_id: insertedData?.[0]?.eventID, event_date: form.startDate },
             createdBy: user?.email || "Admin",
           });
+          if (notifError) {
+            console.warn("Event published, but notification failed:", notifError.message);
+          }
         }
 
         toast.success(
@@ -340,9 +355,11 @@ const AddEvent = () => {
         }
       }
     } catch (err) {
-      setLoading(false);
       console.error("Error:", err);
-      toast.error("Something went wrong: " + err.message);
+      toast.error("Something went wrong: " + (err?.message || "Upload failed"));
+    } finally {
+      setLoading(false);
+      setLoadingMessage("");
     }
   };
 
@@ -581,11 +598,17 @@ const AddEvent = () => {
               </div>
               {/* Date/time errors */}
               <div className="grid grid-cols-4 gap-4 mb-3">
-                <div className="col-span-2">
+                <div>
                   <ErrMsg field="startDate" />
                 </div>
-                <div className="col-span-2">
+                <div>
+                  <ErrMsg field="startTime" />
+                </div>
+                <div>
                   <ErrMsg field="endDate" />
+                </div>
+                <div>
+                  <ErrMsg field="endTime" />
                 </div>
               </div>
 
@@ -719,11 +742,20 @@ const AddEvent = () => {
                 </div>
               </div>
 
+              {/* Loading banner */}
+              {loading && (
+                <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[#C1622A]/30 bg-orange-50 px-4 py-2.5 text-sm text-[#9c4c1e]">
+                  <FaSpinner className="animate-spin shrink-0" />
+                  <span>{loadingMessage || "Uploading & publishing event..."}</span>
+                </div>
+              )}
+
               {/* Footer buttons */}
               <div className="flex justify-between gap-2">
                 <button
                   onClick={() => setStep(1)}
-                  className="bg-gray-200 text-gray-700 text-sm px-5 py-2 rounded-lg hover:bg-gray-300 transition"
+                  disabled={loading}
+                  className="bg-gray-200 text-gray-700 text-sm px-5 py-2 rounded-lg hover:bg-gray-300 transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   ← Previous
                 </button>
@@ -731,16 +763,18 @@ const AddEvent = () => {
                   <button
                     onClick={() => handleSubmit("draft")}
                     disabled={loading}
-                    className="border border-gray-300 text-gray-600 text-sm px-5 py-2 rounded-lg hover:bg-gray-50 transition"
+                    className="inline-flex items-center gap-2 border border-gray-300 text-gray-600 text-sm px-5 py-2 rounded-lg hover:bg-gray-50 transition disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Save as Draft
+                    {loading && <FaSpinner className="animate-spin" size={12} />}
+                    {loading ? "Saving..." : "Save as Draft"}
                   </button>
                   <button
                     onClick={() => handleSubmit("publish")}
                     disabled={loading}
-                    className="bg-[#C1622A] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#a8521f] transition"
+                    className="inline-flex items-center gap-2 bg-[#C1622A] text-white text-sm px-5 py-2 rounded-lg hover:bg-[#a8521f] transition disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {loading ? "Publishing..." : "Publish Event"}
+                    {loading && <FaSpinner className="animate-spin" size={12} />}
+                    {loading ? (loadingMessage || "Publishing...") : "Publish Event"}
                   </button>
                 </div>
               </div>
